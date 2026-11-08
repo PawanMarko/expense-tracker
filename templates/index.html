@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Expense Tracker</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <p class="label">// expense tracker</p>
+        <h1>My <span>Expenses</span></h1>
+      </header>
+
+      <div class="divider"></div>
+
+      <!-- STATS -->
+      <div class="stats">
+        <div class="stat-card income">
+          <div class="stat-label">Income</div>
+          <div class="stat-val">₹{{ total_income }}</div>
+        </div>
+        <div class="stat-card expense">
+          <div class="stat-label">Expense</div>
+          <div class="stat-val">₹{{ total_expanse }}</div>
+        </div>
+        <div class="stat-card balance">
+          <div class="stat-label">Balance</div>
+          <div class="stat-val">₹{{ balance }}</div>
+        </div>
+      </div>
+
+      <!-- FLASH MESSAGES -->
+      {% with messages = get_flashed_messages(with_categories=true) %} {% for
+      category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %} {% endwith %}
+
+      <!-- ADD ENTRY FORM -->
+      <form class="add-form" action="/add" method="POST">
+        <input type="text" name="title" placeholder="Title..." required />
+        <input type="text" name="category" placeholder="Category..." required />
+        <input
+          type="number"
+          name="amount"
+          placeholder="Amount..."
+          required
+          class="span2"
+        />
+        <select name="type">
+          <option value="expense">💸 Expense</option>
+          <option value="income">💰 Income</option>
+        </select>
+        <button class="btn-add span2" type="submit">+ Add Entry</button>
+      </form>
+
+      <!-- SEARCH + FILTER -->
+      <form class="controls" action="/" method="GET">
+        <input
+          name="q"
+          value="{{ search_query }}"
+          placeholder="Search entries..."
+          autocomplete="off"
+        />
+        <input name="type" type="hidden" value="{{ current_filter }}" />
+        <button class="filter-btn" type="submit">🔍</button>
+      </form>
+      <div class="filter-btns">
+        <a
+          class="filter-btn {% if current_filter=='all' %}active{% endif %}"
+          href="/?q={{ search_query }}&type=all"
+          >All</a
+        >
+        <a
+          class="filter-btn {% if current_filter=='income' %}active{% endif %}"
+          href="/?q={{ search_query }}&type=income"
+          >Income</a
+        >
+        <a
+          class="filter-btn {% if current_filter=='expense' %}active{% endif %}"
+          href="/?q={{ search_query }}&type=expense"
+          >Expense</a
+        >
+      </div>
+
+      <!-- index.html: replace the entry-list block (comment and <li> updated) -->
+      <!-- ENTRY LIST -->
+      {% if entries %}
+      <ul class="entry-list">
+        {% for e in entries %}
+        <li class="entry-item">
+          <div class="type-dot {{ e.type }}"></div>
+          <div class="entry-info">
+            <div class="entry-title">{{ e.title }}</div>
+            <div class="entry-meta">
+              {{ e.category }} · {{ e.date.strftime('%d %b %Y') }}
+            </div>
+          </div>
+          <span class="entry-amount {{ e.type }}">
+            {% if e.type == 'income' %}+{% else %}-{% endif %}₹{{ e.amount }}
+          </span>
+          <span class="entry-id">#{{ e.id }}</span>
+          <a href="/edit/{{ e.id }}" class="edit-btn">✎</a>
+          <form
+            action="{{ url_for('delete_entry', entry_id=e.id) }}"
+            method="POST"
+            onsubmit="return confirm('Delete this entry?');"
+          >
+            <button type="submit" class="delete-btn">Delete</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <!-- empty state unchanged -->
+      {% endif %}
+
+      <footer><p>Flask + SQLAlchemy</p></footer>
+    </div>
+  </body>
+</html>

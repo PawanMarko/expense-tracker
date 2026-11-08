@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edit Entry</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="card">
+      <p class="label">// edit entry</p>
+      <h1>Edit <span>Entry</span></h1>
+      <span class="entry-id-tag">entry #{{ entry.id }}</span>
+      <div class="divider"></div>
+
+      <form action="/edit/{{ entry.id }}" method="POST">
+        <label for="title">Title</label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          value="{{ entry.title }}"
+          required
+          autofocus
+        />
+
+        <label for="category">Category</label>
+        <input
+          type="text"
+          id="category"
+          name="category"
+          value="{{ entry.category }}"
+          required
+        />
+
+        <label for="amount">Amount</label>
+        <input
+          type="number"
+          id="amount"
+          name="amount"
+          value="{{ entry.amount }}"
+          required
+        />
+
+        <label for="type">Type</label>
+        <select id="type" name="type">
+          {% if entry.type == 'expense' %}
+          <option value="expense" selected>💸 Expense</option>
+          <option value="income">💰 Income</option>
+          {% else %}
+          <option value="expense">💸 Expense</option>
+          <option value="income" selected>💰 Income</option>
+          {% endif %}
+        </select>
+
+        <div class="btn-row">
+          <button class="btn-save" type="submit">✓ Save</button>
+          <a class="btn-cancel" href="/">✕ Cancel</a>
+        </div>
+      </form>
+    </div>
+  </body>
+</html>
